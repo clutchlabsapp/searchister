@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="985" height="1091" viewBox="0 0 985 1091">
+  <!-- Source for logo.png and the app icon. An N whose diagonal is the magnifying glass's handle. -->
+  <defs>
+    <clipPath id="lens"><circle cx="294" cy="294" r="146"/></clipPath>
+    <clipPath id="top"><path d="M196 205h400v400h-400z"/></clipPath>
+  </defs>
+  <g transform="translate(19 34)">
+    <path d="M219 294h78v440h-78zM640 205h78v529h-78z"/>
+    <circle cx="294" cy="294" r="146" fill="#1abc9c"/>
+    <g clip-path="url(#lens)">
+      <path d="M196 205h92v300h-92z"/>
+      <path d="M150 150L500 500" stroke="#000" stroke-width="84" clip-path="url(#top)"/>
+    </g>
+    <path d="M424 424L679 679" stroke="#f1c40f" stroke-width="68" stroke-linecap="round"/>
+    <circle cx="294" cy="294" r="175.500" fill="none" stroke="#f1c40f" stroke-width="65"/>
+  </g>
+</svg>
