@@ -8,7 +8,7 @@
 	     cache database in the shared container and hands its contents to Spotlight. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(HISTER_APP_GROUP)</string>
+		<string>$(NOGON_APP_GROUP)</string>
 	</array>
 </dict>
 </plist>

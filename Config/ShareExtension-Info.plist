@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Save to Hister</string>
+	<string>Save to Nogon</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,10 +25,10 @@
 
 	<!-- The extension resolves the same shared container and Keychain group as the app. If these
 	     ever disagree, a share is queued into a database the app never reads. -->
-	<key>HisterAppGroupIdentifier</key>
-	<string>$(HISTER_APP_GROUP)</string>
-	<key>HisterKeychainAccessGroup</key>
-	<string>$(HISTER_KEYCHAIN_GROUP)</string>
+	<key>NogonAppGroupIdentifier</key>
+	<string>$(NOGON_APP_GROUP)</string>
+	<key>NogonKeychainAccessGroup</key>
+	<string>$(NOGON_KEYCHAIN_GROUP)</string>
 
 	<key>NSExtension</key>
 	<dict>
@@ -39,7 +39,7 @@
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<!-- Runs SharePreprocessor.js in the page and hands the extension its DOM. Without
-			     this a shared link reaches Hister as a bare URL, and Hister only extracts a title
+			     this a shared link reaches Nogon as a bare URL, and Nogon only extracts a title
 			     and text when it is given HTML — it never fetches the page itself. -->
 			<key>NSExtensionJavaScriptPreprocessingFile</key>
 			<string>SharePreprocessor</string>

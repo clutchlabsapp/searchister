@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2752" height="2064" viewBox="0 0 2752 2064">
-  <title>Spotlight showing Hister results</title>
+  <title>Spotlight showing Nogon results</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#12151b"/>
@@ -15,7 +15,7 @@
     <text x="1376" y="722" fill="#5d6b82"
           font-size="70" letter-spacing="12.4">PLACEHOLDER 01 OF 8</text>
     <text x="1376" y="908" fill="#e8ecf3"
-          font-size="128" font-weight="600">Spotlight showing Hister results</text>
+          font-size="128" font-weight="600">Spotlight showing Nogon results</text>
     <text x="1376" y="1053" fill="#8e9bb0"
           font-size="70">System Spotlight panel, a query typed, your saved pages among the results.</text>
     <text x="1376" y="1280" fill="#c8d2e2"

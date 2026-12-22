@@ -1,6 +1,6 @@
 import CoreSpotlight
 import Foundation
-import HisterKit
+import NogonKit
 import os
 
 /// Answers Spotlight when it needs the app's items back.
@@ -9,16 +9,16 @@ import os
 /// carries a `spotlight_synced_at` marker saying "already published", and nothing clears it when
 /// the *system* discards what it was published into — after an OS index rebuild, a migration, or
 /// a restore from backup. The rows stay marked, the app republishes nothing, and a user's whole
-/// Hister index quietly stops appearing in Spotlight until they think to rebuild the cache by
+/// Nogon index quietly stops appearing in Spotlight until they think to rebuild the cache by
 /// hand. Registering an index extension is the only way to be told it happened.
 ///
 /// The system launches this process on its own schedule, with no app running, so it works
-/// entirely from the shared database. It never contacts the Hister server: everything it
+/// entirely from the shared database. It never contacts the Nogon server: everything it
 /// republishes is already cached on the device, which is also why it needs neither the network nor
 /// the Keychain.
 final class IndexRequestHandler: CSIndexExtensionRequestHandler {
     private static let log = Logger(
-        subsystem: "app.clutchlabs.searchister",
+        subsystem: "app.clutchlabs.nogkeep",
         category: "spotlight-index-extension"
     )
 

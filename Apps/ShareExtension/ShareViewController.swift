@@ -1,4 +1,4 @@
-import HisterKit
+import NogonKit
 import SwiftUI
 
 #if canImport(UIKit)
@@ -61,7 +61,7 @@ final class ShareViewController: PlatformViewController {
 
     private func cancel() {
         extensionContext?.cancelRequest(
-            withError: NSError(domain: "app.clutchlabs.searchister.share", code: NSUserCancelledError)
+            withError: NSError(domain: "app.clutchlabs.nogkeep.share", code: NSUserCancelledError)
         )
     }
 }
@@ -86,7 +86,7 @@ struct ShareView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Label("Save to Hister", systemImage: "tray.and.arrow.down")
+            Label("Save to Nogon", systemImage: "tray.and.arrow.down")
                 .font(.headline)
 
             switch state {
@@ -152,7 +152,7 @@ struct ShareView: View {
 
     private func run() async {
         guard isConfigured else {
-            state = .failed("Open Searchister and add your Hister server URL and access token first.")
+            state = .failed("Open NogKeep and add your Nogon server URL and access token first.")
             return
         }
         do {

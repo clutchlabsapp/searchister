@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Searchister Index</string>
+	<string>NogKeep Index</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,9 +26,9 @@
 	<!-- The extension opens the same cache database the app writes. If this disagrees with the
 	     app's value it resolves a different container, finds no database, and silently reindexes
 	     nothing. There is no Keychain group here on purpose: this extension never talks to the
-	     Hister server, so it has no use for the access token. -->
-	<key>HisterAppGroupIdentifier</key>
-	<string>$(HISTER_APP_GROUP)</string>
+	     Nogon server, so it has no use for the access token. -->
+	<key>NogonAppGroupIdentifier</key>
+	<string>$(NOGON_APP_GROUP)</string>
 
 	<key>NSExtension</key>
 	<dict>

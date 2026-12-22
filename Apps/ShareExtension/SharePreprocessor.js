@@ -1,6 +1,6 @@
 // Runs inside the shared web page before the extension is handed the item.
 //
-// Hister only extracts a title and body text when it is given the page HTML: its `Process`
+// Nogon only extracts a title and body text when it is given the page HTML: its `Process`
 // gates extraction on `d.HTML != ""` and never fetches the URL itself. Sharing a bare URL
 // therefore produces a document with no text and no title. This hands over the DOM as rendered
 // in the browser, which is also the version the user is actually looking at — logged in, with
@@ -18,7 +18,7 @@ var DROP = "script,style,noscript,svg,template,iframe,canvas,map,picture,link";
 
 // Ceiling on the markup handed over. Comfortably below any plausible server limit, because the
 // body is JSON — every quote and backslash costs two bytes — and because a reverse proxy in
-// front of Hister has a limit of its own that the app never sees.
+// front of Nogon has a limit of its own that the app never sees.
 var MAX_HTML = 600000;
 
 ShareExtensionPreprocessor.prototype = {

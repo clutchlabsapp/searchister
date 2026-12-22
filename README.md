@@ -1,6 +1,7 @@
-# Searchister
+# NogKeep
 
-A macOS and iOS client for a personal, self-hosted [Hister](https://hister.org) instance.
+A macOS and iOS client for a personal, self-hosted [Nogon](https://nogon.eu) instance
+(the project formerly called Hister).
 
 - **Search** your index from the app, online or offline.
 - **Share** URLs and documents (PDF, Word, Markdown, plain text) into it from any app's share sheet.
@@ -11,22 +12,22 @@ A macOS and iOS client for a personal, self-hosted [Hister](https://hister.org) 
 
 - iOS 18 / macOS 15 or later
 - Xcode 16 or later
-- A Hister instance reachable over HTTPS with `app.access_token` set in its config
+- A Nogon instance reachable over HTTPS with `app.access_token` set in its config
 
 ## Getting started
 
 ```sh
 echo 'DEVELOPMENT_TEAM = YOURTEAMID' > Config/Local.xcconfig
-open Searchister.xcodeproj
+open NogKeep.xcodeproj
 ```
 
-Register the App Group in your developer account, or change `HISTER_APP_GROUP` in
+Register the App Group in your developer account, or change `NOGON_APP_GROUP` in
 `Config/Shared.xcconfig` to one you own. It is expanded into the entitlements files and read back
 at runtime through Info.plist, so nothing in the Swift sources needs editing.
 
 Note the two identifiers are shaped differently per platform, which `Shared.xcconfig` handles:
-iOS wants `group.app.clutchlabs.searchister`, macOS wants it team-prefixed as
-`TEAMID.group.app.clutchlabs.searchister`. A macOS group without the prefix does not fail
+iOS wants `group.app.clutchlabs.nogkeep`, macOS wants it team-prefixed as
+`TEAMID.group.app.clutchlabs.nogkeep`. A macOS group without the prefix does not fail
 loudly — the container just never resolves, and the first write to it is refused by the sandbox.
 
 Then run the app, open **Settings**, enter your server URL and access token, and hit
@@ -40,24 +41,24 @@ The app itself asks for no file access — only network access and its shared co
 extension additionally declares `files.user-selected.read-only`, which grants nothing until you
 hand it a specific file through the share sheet.
 
-`HisterKit` also builds and tests headlessly:
+`NogonKit` also builds and tests headlessly:
 
 ```sh
-swift test --package-path HisterKit
+swift test --package-path NogonKit
 ```
 
 ## Project structure
 
-`Searchister.xcodeproj` is committed and is the source of truth — there is no generator step.
+`NogKeep.xcodeproj` is committed and is the source of truth — there is no generator step.
 
-`Apps/Searchister` and `Apps/ShareExtension` are **folder-backed groups**, so a Swift file dropped
+`Apps/NogKeep` and `Apps/ShareExtension` are **folder-backed groups**, so a Swift file dropped
 into either folder is picked up on the next build with no project edit.
 
 One multiplatform app target covers iOS and macOS (`SDKROOT = auto`); the source branches with
 `#if os(...)` where the platforms genuinely differ. Entitlements are split per platform because
 the sandbox keys belong on macOS only.
 
-`HisterKit/` is a local Swift package referenced by the project. GRDB and ZIPFoundation are
+`NogonKit/` is a local Swift package referenced by the project. GRDB and ZIPFoundation are
 declared in its manifest, so they resolve through the package rather than being listed in the
 project file.
 
@@ -65,14 +66,14 @@ The app and extension targets ship in Swift 5 language mode with `SWIFT_STRICT_C
 complete`, so concurrency issues surface as warnings rather than blocking the build; the package
 itself is already Swift 6. Flip `SWIFT_VERSION` to `6.0` once the app layer is clean.
 
-## How it talks to Hister
+## How it talks to Nogon
 
 Every request carries two headers, and both are load-bearing:
 
 | Header | Why |
 | --- | --- |
-| `Origin: hister://` | Hister's `withCSRF` middleware short-circuits for this origin. A native client has no session cookie to carry a CSRF token in, so without it every endpoint marked `CSRFRequired` — which is most write endpoints — answers 403. |
-| `X-Access-Token` | Authenticates the request. On a single-user server this is `app.access_token` from the Hister config; with `user_handling` enabled the server matches it against **per-user** tokens instead, so the config value will not work and a personal token from the Hister profile is required. |
+| `Origin: hister://` | The server's former name, kept on purpose: Nogon accepts it as well as `nogon://`, and servers from before the rename know only this one. Nogon's `withCSRF` middleware short-circuits for this origin. A native client has no session cookie to carry a CSRF token in, so without it every endpoint marked `CSRFRequired` — which is most write endpoints — answers 403. |
+| `X-Access-Token` | Authenticates the request. On a single-user server this is `app.access_token` from the Nogon config; with `user_handling` enabled the server matches it against **per-user** tokens instead, so the config value will not work and a personal token from the Nogon profile is required. |
 
 ### Which endpoints actually check the token
 
@@ -131,13 +132,13 @@ Details worth knowing if you touch this code:
 
 ## How much of a page gets sent
 
-Hister only extracts a title and body text when it is handed HTML — `Process` gates extraction on
+Nogon only extracts a title and body text when it is handed HTML — `Process` gates extraction on
 `d.HTML != ""` and the server never fetches a URL itself — so the app sends markup. It does not
 send all of it.
 
 A hydrated single-page app keeps a second copy of its whole content as JSON inside `<script>`
 tags, so `documentElement.outerHTML` for a busy Reddit thread runs to tens of megabytes for an
-article of a few thousand words. `HTMLReducer` drops the elements Hister has no use for — script,
+article of a few thousand words. `HTMLReducer` drops the elements Nogon has no use for — script,
 style, noscript, svg, template, iframe, canvas, map, picture — along with comments and inline
 `data:` URIs, and caps the result at 600 KB. The share extension does the same reduction *in the
 page*, before the string crosses the extension boundary, which is where it is cheapest.
@@ -146,12 +147,12 @@ If the markup is still too large after that, the page is sent as text instead: a
 submitted with `text` and no `html` is accepted and indexed with that text, because `Process`
 runs `finalizeDocument` either way and only skips the extraction step.
 
-The 600 KB ceiling is well under Hister's own default of 40 MiB, for two reasons the app cannot
+The 600 KB ceiling is well under Nogon's own default of 40 MiB, for two reasons the app cannot
 see from where it stands. The body is JSON, so every `"` and `\` in the markup costs two bytes.
-And a reverse proxy in front of Hister enforces a limit of its own — nginx's
-`client_max_body_size` defaults to 1 MiB — so a page Hister would accept can be refused before it
+And a reverse proxy in front of Nogon enforces a limit of its own — nginx's
+`client_max_body_size` defaults to 1 MiB — so a page Nogon would accept can be refused before it
 arrives. That is also why a 413 now reports whatever the responder said rather than naming
-Hister's limit: the app does not know which of them answered.
+Nogon's limit: the app does not know which of them answered.
 
 ## Re-reading one document
 
@@ -159,7 +160,7 @@ Pull down on a document (or press **Re-read**) and the app fetches the live page
 to the server, and caches what comes back.
 
 The client has to do the fetching. `Document.Process` gates extraction on `d.HTML != ""` and
-Hister never fetches a URL itself, so submitting a bare link produces a document with a
+Nogon never fetches a URL itself, so submitting a bare link produces a document with a
 placeholder title and no text — which is also why the share extension captures HTML rather than
 sending the link. "Reindex this page" therefore means: fetch it here, `POST /api/add` with the
 markup, then read back what the server made of it.
@@ -171,13 +172,13 @@ a stale page was re-read when it was not. The fetcher is injected, which is what
 sequencing testable; `DocumentRefresher+Web` supplies the real one.
 
 Two things worth knowing: re-adding a document increments its visit count, because `/api/add`
-always does (`addDocument(ctx, d, true, …)`) and Hister exposes no per-document reindex that
+always does (`addDocument(ctx, d, true, …)`) and Nogon exposes no per-document reindex that
 doesn't. And on a read-only server — the demo — the write is refused and the refresh degrades to
 the server's copy rather than failing.
 
 ## The query language, and where the offline copy differs
 
-Online, the query goes to the server untouched, so the whole of Hister's language works. Offline,
+Online, the query goes to the server untouched, so the whole of Nogon's language works. Offline,
 `FTSQueryTranslator` maps it onto FTS5, and the rule it follows is that a difference is *reported*
 rather than quietly applied — a narrower result set presented as the whole answer is worse than no
 answer.
@@ -214,7 +215,7 @@ is rendered as one view per paragraph rather than a single `Text`, because Swift
 a range inside a `Text` and stepping through matches has to move the page.
 
 The detail pane, when nothing is selected, carries a link to
-[Hister's donation page](https://hister.org/support) and a short reference for the query language —
+[Nogon's donation page](https://nogon.eu/support) and a short reference for the query language —
 the fields, phrases, negation, alternation, wildcards and `sort:` directives the server supports,
 with a note on which of them the offline cache can honour. There is a second donation link at the
 top of Settings.
@@ -224,11 +225,11 @@ given; rewriting those is the user's call, not a side effect of opening a docume
 
 ## The demo server
 
-With nothing saved, `CredentialsStore.credentials()` returns `HisterCredentials.demo` —
-`https://demo.hister.org`, with no access token — so a fresh install has an index to search rather
+With nothing saved, `CredentialsStore.credentials()` returns `NogonCredentials.demo` —
+`https://demo.nogon.eu`, with no access token — so a fresh install has an index to search rather
 than an empty screen and a form. Saving a server replaces it; clearing one brings it back.
 
-The empty token is not an oversight, it is the mechanism. Hister exempts only its `Public`
+The empty token is not an oversight, it is the mechanism. Nogon exempts only its `Public`
 endpoints from authentication when the instance runs in public mode, and every write is outside
 that set, so a token-less client is read-only *at the server*, not merely by convention here. What
 it can reach: `/search`, `/api/config`, `/api/facets`, `/api/document`, `/api/stats`. What it
@@ -271,7 +272,7 @@ sync completes it.
 
 ## Checking changes without a Mac
 
-`Scripts/linux-check.sh` compiles and tests the portable part of `HisterKit` against a Linux Swift
+`Scripts/linux-check.sh` compiles and tests the portable part of `NogonKit` against a Linux Swift
 toolchain — the client, the local index, sync and search, which is where nearly all the logic is.
 Nothing in `Apps/` is checkable this way, the index extension included. Six library files cannot
 build there either (`KeychainStore` needs Security, `SpotlightIndexer` CoreSpotlight,
@@ -297,7 +298,7 @@ the server and cached per document as you open them.
 This is a deliberate trade: mirroring the full text of a large personal index would be gigabytes
 on a phone. It does mean **offline results are shallower than online ones** — matches come from
 titles, addresses and the excerpt rather than the whole document. Likewise, a Spotlight hit is a
-title/URL/excerpt match ranked by Spotlight's own scoring, not by Hister's.
+title/URL/excerpt match ranked by Spotlight's own scoring, not by Nogon's.
 
 The cache is built on first connection: entering a server URL and token in Settings starts the
 seed straight away, and the status bar reports its progress. Pointing the app at a *different*
@@ -326,7 +327,7 @@ Format routing:
 
 Documents extracted on device are sent with a `remote-file://<device>/<path>` URL, which is the
 shape the server requires for `type = 2`. The host becomes the document's domain, so everything
-shared from a given device groups under that device's name in Hister.
+shared from a given device groups under that device's name in Nogon.
 
 Scanned PDFs with no text layer are rejected by the server; that surfaces as an error on the
 queued item rather than an empty document in your index.
@@ -334,10 +335,10 @@ queued item rather than an empty document in your index.
 ## Layout
 
 ```
-Searchister.xcodeproj/         committed project — open this
+NogKeep.xcodeproj/         committed project — open this
 Config/                        xcconfig, Info.plists, entitlements
-HisterKit/Sources/HisterKit/   shared package: client, cache, sync, ingest, Spotlight
-HisterKit/Tests/               swift test --package-path HisterKit
-Apps/Searchister/              SwiftUI app and App Intents
+NogonKit/Sources/NogonKit/   shared package: client, cache, sync, ingest, Spotlight
+NogonKit/Tests/               swift test --package-path NogonKit
+Apps/NogKeep/              SwiftUI app and App Intents
 Apps/ShareExtension/           share sheet target
 ```

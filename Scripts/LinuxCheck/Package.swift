@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// Compiles the portable part of HisterKit on Linux, so changes can be typechecked and the unit
+// Compiles the portable part of NogonKit on Linux, so changes can be typechecked and the unit
 // tests run without a Mac. Sources are copied in by lintcheck.sh; the three files that import
 // Security, CoreSpotlight or UIKit are left out and KeychainStore is stubbed.
 let package = Package(
@@ -12,7 +12,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "HisterKit",
+            name: "NogonKit",
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "ZIPFoundation", package: "ZIPFoundation"),
@@ -20,8 +20,8 @@ let package = Package(
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
-            name: "HisterKitTests",
-            dependencies: ["HisterKit"],
+            name: "NogonKitTests",
+            dependencies: ["NogonKit"],
             resources: [.copy("Fixtures")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
