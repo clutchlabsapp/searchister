@@ -37,7 +37,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # GitHub cancels this after about 15 minutes if no Mac is free. Use Re-run failed jobs then.
+  # GitHub gives up after about 15 minutes if no Mac is free. release-mac-retry.yml then asks
+  # again, for up to about 6 hours.
   mac:
     runs-on: macos-26
     timeout-minutes: 120
