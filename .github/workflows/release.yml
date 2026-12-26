@@ -1,0 +1,115 @@
+# When a GitHub release is published: tests and builds the Mac app, signs it, has Apple check it,
+# and attaches the .dmg to the release. The version comes from the release's tag (v0.1.0 gives
+# 0.1.0) and is built into the app.
+#
+# Run by hand from the Actions tab, it does the same but attaches the .dmg to nothing: it's kept
+# with the run, for trying the signing before a release.
+#
+# iPhone and iPad aren't here, as Apple lets the public install those only from the App Store or
+# TestFlight.
+#
+# Needs, in the repository's Settings → Secrets and variables → Actions:
+#   MAC_CERT_P12        the "Developer ID Application" certificate and its key, exported as a
+#                       .p12, from: base64 -i cert.p12
+#   MAC_CERT_PASSWORD   the password that .p12 was exported with
+#   APPLE_ID            the Apple developer account's email
+#   APPLE_APP_PASSWORD  an app-specific password for it
+#   APPLE_TEAM_ID       its team ID
+#   MAC_APP_PROFILE     the Developer ID provisioning profile for app.clutchlabs.nogkeep, from:
+#                       base64 -i file.provisionprofile
+#   MAC_SHARE_PROFILE   the same for app.clutchlabs.nogkeep.share
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build into the app
+        default: 0.1.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  # GitHub cancels this after about 15 minutes if no Mac is free. Use Re-run failed jobs then.
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          if ! [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version like v0.1.0"
+            exit 1
+          fi
+          full="${TAG#v}"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          # The app's own version has to be plain numbers: 0.2.0-beta1 is 0.2.0 there.
+          echo "number=${full%%-*}" >> "$GITHUB_OUTPUT"
+
+      - name: Test NogonKit
+        run: swift test --package-path NogonKit
+
+      # Unsigned, so nothing that runs during the build ever sees the secrets.
+      - name: Build
+        env:
+          NUMBER: ${{ steps.version.outputs.number }}
+        run: |
+          xcodebuild build -project NogKeep.xcodeproj -scheme NogKeep -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build \
+            MARKETING_VERSION="$NUMBER" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Get the signing certificate ready
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          identity="$(.github/scripts/mac-certificate.sh)"
+          echo "MAC_SIGN_AS=$identity" >> "$GITHUB_ENV"
+
+      - name: Sign, have Apple check, and pack the app
+        env:
+          VERSION: ${{ steps.version.outputs.full }}
+          MAC_APP_PROFILE: ${{ secrets.MAC_APP_PROFILE }}
+          MAC_SHARE_PROFILE: ${{ secrets.MAC_SHARE_PROFILE }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: .github/scripts/mac-release.sh build/Build/Products/Release/NogKeep.app "$VERSION" dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: dist/
+          if-no-files-found: error
+
+  # Apart from the build, so only this job can change the release.
+  attach:
+    if: github.event_name == 'release'
+    needs: mac
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac
+          path: dist
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/NogKeep-*.dmg --clobber --repo "$GITHUB_REPOSITORY"
