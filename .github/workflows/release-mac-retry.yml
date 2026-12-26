@@ -1,0 +1,31 @@
+# When a release's Mac build found no free Mac, asks for one again until it
+# gets one, for up to about 6 hours. See .github/scripts/wait-for-mac.sh.
+name: Retry the Mac build
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+# One at a time for each release run, as every retry completes the run again.
+concurrency:
+  group: mac-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ask again until a Mac is free
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: .github/scripts/wait-for-mac.sh "$GITHUB_REPOSITORY" "$RUN_ID"
