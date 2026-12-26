@@ -49,7 +49,7 @@ should include its title bar and rounded corners.
 ### App icon
 
 **1024 × 1024 PNG**, no alpha channel, no rounded corners, no drop shadow — Apple applies the mask
-itself. Xcode generates this from `Apps/Searchister/Application.icon` when you archive, so it
+itself. Xcode generates this from `Apps/NogKeep/Application.icon` when you archive, so it
 should not need capturing separately.
 
 ### Counts and format
@@ -65,12 +65,12 @@ place — cut from the bottom.
 
 | # | Shot | Why it earns the slot | Caption |
 | --- | --- | --- | --- |
-| 1 | **Spotlight showing Hister results** — the system Spotlight panel, a query typed, your saved pages among the results | This is the thing no other Hister client does, and it is instantly legible. Nothing else explains the app faster. | "Your index, in Spotlight" |
+| 1 | **Spotlight showing Nogon results** — the system Spotlight panel, a query typed, your saved pages among the results | This is the thing no other Nogon client does, and it is instantly legible. Nothing else explains the app faster. | "Your index, in Spotlight" |
 | 2 | **Search results with a hit highlighted** — a real query, several results, the matched terms emphasised in the snippets | Shows the app doing its main job, and shows it matching *body text* rather than titles | "Search everything you have read" |
-| 3 | **The share sheet saving a page** — Safari open, share sheet up, Searchister selected | The second reason to install. Recognisable at thumbnail size. | "Save anything from any app" |
+| 3 | **The share sheet saving a page** — Safari open, share sheet up, NogKeep selected | The second reason to install. Recognisable at thumbnail size. | "Save anything from any app" |
 | 4 | **A document open, with labels** — detail pane, title, domain, body text, label chips | Shows there is a real reading surface, not just a result list | "Read it, label it, find it later" |
-| 5 | **The query syntax reference** — the empty detail pane, or the panel scrolled to it | Signals depth to exactly the audience that self-hosts a search engine | "The full Hister query language" |
-| 6 | **Siri or a Shortcut** — the Shortcuts app with "Search Hister" in a shortcut, or the Siri response | Rounds out system integration | "Ask Siri. Build a Shortcut." |
+| 5 | **The query syntax reference** — the empty detail pane, or the panel scrolled to it | Signals depth to exactly the audience that self-hosts a search engine | "The full Nogon query language" |
+| 6 | **Siri or a Shortcut** — the Shortcuts app with "Search Nogon" in a shortcut, or the Siri response | Rounds out system integration | "Ask Siri. Build a Shortcut." |
 | 7 | **Settings, connected** — server set, "Documents cached 1,942 of 1,946" visible | Reassures on the "does this actually sync" question | "One setup, every device" |
 | 8 | **Airplane mode, still searching** — control centre or the status bar showing offline, results on screen | The offline promise, made concrete | "Works with no signal" |
 

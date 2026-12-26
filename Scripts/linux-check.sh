@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Compile and test the portable part of HisterKit on Linux, where there is no Xcode.
+# Compile and test the portable part of NogonKit on Linux, where there is no Xcode.
 #
 # The package targets Apple platforms, so six files cannot build here: KeychainStore (Security),
 # SpotlightIndexer (CoreSpotlight), DocumentExtractor (UIKit), PageFetcher (CoreFoundation charset
@@ -33,21 +33,21 @@ fi
 
 rm -rf "$WORK/Sources" "$WORK/Tests"
 mkdir -p "$WORK/Sources" "$WORK/Tests"
-cp -r "$REPO/HisterKit/Sources/HisterKit" "$WORK/Sources/HisterKit"
-cp -r "$REPO/HisterKit/Tests/HisterKitTests" "$WORK/Tests/HisterKitTests"
+cp -r "$REPO/NogonKit/Sources/NogonKit" "$WORK/Sources/NogonKit"
+cp -r "$REPO/NogonKit/Tests/NogonKitTests" "$WORK/Tests/NogonKitTests"
 
-rm -f "$WORK/Sources/HisterKit/Client/KeychainStore.swift" \
-      "$WORK/Sources/HisterKit/Spotlight/SpotlightIndexer.swift" \
-      "$WORK/Sources/HisterKit/Ingest/DocumentExtractor.swift" \
-      "$WORK/Sources/HisterKit/Ingest/IngestService.swift" \
-      "$WORK/Sources/HisterKit/Ingest/PageFetcher.swift" \
-      "$WORK/Sources/HisterKit/Search/DocumentRefresher+Web.swift" \
-      "$WORK/Sources/HisterKit/Sync/OutboxUploader.swift" \
-      "$WORK/Sources/HisterKit/Support/AppGroup.swift"
-rm -f "$WORK/Tests/HisterKitTests/SpotlightIndexerTests.swift" \
-      "$WORK/Tests/HisterKitTests/IngestTests.swift"
-cp "$WORK/Stubs/KeychainStore.swift" "$WORK/Sources/HisterKit/Client/KeychainStore.swift"
-cp "$WORK/Stubs/AppGroup.swift" "$WORK/Sources/HisterKit/Support/AppGroup.swift"
+rm -f "$WORK/Sources/NogonKit/Client/KeychainStore.swift" \
+      "$WORK/Sources/NogonKit/Spotlight/SpotlightIndexer.swift" \
+      "$WORK/Sources/NogonKit/Ingest/DocumentExtractor.swift" \
+      "$WORK/Sources/NogonKit/Ingest/IngestService.swift" \
+      "$WORK/Sources/NogonKit/Ingest/PageFetcher.swift" \
+      "$WORK/Sources/NogonKit/Search/DocumentRefresher+Web.swift" \
+      "$WORK/Sources/NogonKit/Sync/OutboxUploader.swift" \
+      "$WORK/Sources/NogonKit/Support/AppGroup.swift"
+rm -f "$WORK/Tests/NogonKitTests/SpotlightIndexerTests.swift" \
+      "$WORK/Tests/NogonKitTests/IngestTests.swift"
+cp "$WORK/Stubs/KeychainStore.swift" "$WORK/Sources/NogonKit/Client/KeychainStore.swift"
+cp "$WORK/Stubs/AppGroup.swift" "$WORK/Sources/NogonKit/Support/AppGroup.swift"
 
 # URLRequest, URLSession and XMLParser come with Foundation on Apple platforms and live in
 # FoundationNetworking / FoundationXML on Linux.

@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+# One job rather than three in parallel: GitHub's Mac runners are often scarce, and a job that
+# waits 15 minutes without getting one is cancelled.
+#
+# The builds are unsigned. They prove the app and its extensions compile; an installable build
+# needs a signing certificate and provisioning profiles, which are not stored here.
+jobs:
+  build:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test NogonKit
+        run: swift test --package-path NogonKit
+
+      - name: Build for macOS
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build -project NogKeep.xcodeproj -scheme NogKeep \
+            -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO
+
+      - name: Build for iOS
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build -project NogKeep.xcodeproj -scheme NogKeep \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO

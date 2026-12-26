@@ -1,6 +1,6 @@
 # App Store material
 
-Everything needed to list Searchister, written against the app as it actually behaves rather than
+Everything needed to list NogKeep, written against the app as it actually behaves rather than
 as a wishlist. Nothing here is built or deployed by the Xcode project — it is copy and assets for
 App Store Connect and for clutchlabs.app.
 
@@ -15,7 +15,7 @@ App Store Connect and for clutchlabs.app.
 
 ## The two things that will hold up a submission
 
-**1. App Review needs a working Hister server.** The app does nothing without one, and a reviewer
+**1. App Review needs a working Nogon server.** The app does nothing without one, and a reviewer
 who cannot use it rejects it under Guideline 2.1. Stand up a demo instance with a few hundred
 innocuous public pages, put the URL and token in the review notes, and leave it running until the
 app is approved. `app-review-notes.md` has the text to paste.
@@ -29,13 +29,13 @@ not maintain an iPad set, drop iPad support in the project — do not skip the s
 
 `web/index.html` links `/style.css` and reuses the site's own classes — `.container`, `.section`,
 `.btn`, `.service-card`, `.checklist`, `.screenshots` — so it inherits changes made there rather
-than forking the design. Drop it at `/searchister` on clutchlabs.app.
+than forking the design. Drop it at `/nogkeep` on clutchlabs.app.
 
 It expects three images that do not exist yet:
 
-- `/img/searchister-icon.png` — the 1024×1024 app icon, exported from `Apps/Searchister/Application.icon`
-- `/img/searchister-mac.png` — a Mac window capture
-- `/img/searchister-ios.png` — an iPhone capture, ideally the Spotlight one
+- `/img/nogkeep-icon.png` — the 1024×1024 app icon, exported from `Apps/NogKeep/Application.icon`
+- `/img/nogkeep-mac.png` — a Mac window capture
+- `/img/nogkeep-ios.png` — an iPhone capture, ideally the Spotlight one
 
 Opening the file straight off disk will look unstyled, because `/style.css` is an absolute path.
 Serve it from the site root to preview it.
@@ -45,10 +45,10 @@ will drift — worth converting to whatever include mechanism the site uses, if 
 
 ## Loose ends outside this folder
 
-- **There is no LICENSE file in the repository.** Worth settling before the repo is public. Hister
-  is AGPL, but Searchister talks to it over HTTP rather than linking it, so it is not a derivative
+- **There is no LICENSE file in the repository.** Worth settling before the repo is public. Nogon
+  is AGPL, but NogKeep talks to it over HTTP rather than linking it, so it is not a derivative
   work and the choice is genuinely yours.
-- **`ITSAppUsesNonExemptEncryption` is not in `Config/Searchister-Info.plist`.** Adding it stops
+- **`ITSAppUsesNonExemptEncryption` is not in `Config/NogKeep-Info.plist`.** Adding it stops
   App Store Connect asking on every single upload. See `listing.md`.
 - **Version is 0.1.0** with `CURRENT_PROJECT_VERSION = 1`. Both need bumping per upload; the build
   number has to increase every time even if the version does not.

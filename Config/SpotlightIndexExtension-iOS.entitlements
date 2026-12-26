@@ -6,7 +6,7 @@
 	     it republishes what is already on the device and never reaches the network. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(HISTER_APP_GROUP)</string>
+		<string>$(NOGON_APP_GROUP)</string>
 	</array>
 </dict>
 </plist>

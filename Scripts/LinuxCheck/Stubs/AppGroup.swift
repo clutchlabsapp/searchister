@@ -7,9 +7,9 @@ import Foundation
 /// `LocalIndex.shared()` and `Outbox`'s default spool reach for it, and the tests pass explicit
 /// paths, so nothing under test depends on where this points.
 public enum AppGroup {
-    public static let identifier = "group.app.clutchlabs.searchister"
+    public static let identifier = "group.app.clutchlabs.nogkeep"
     public static let keychainAccessGroup: String? = nil
-    public static let backgroundSessionIdentifier = "app.clutchlabs.searchister.outbox"
+    public static let backgroundSessionIdentifier = "app.clutchlabs.nogkeep.outbox"
 
     public static func containerURL() throws -> URL {
         let url = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -21,7 +21,7 @@ public enum AppGroup {
     public static func databaseURL() throws -> URL {
         let directory = try containerURL().appendingPathComponent("Database", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory.appendingPathComponent("hister.sqlite")
+        return directory.appendingPathComponent("nogon.sqlite")
     }
 
     public static func spoolURL() throws -> URL {
