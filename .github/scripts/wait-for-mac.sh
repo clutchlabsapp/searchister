@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keeps a release's Mac build in line for one of GitHub's Macs:
+# Keeps a release's Mac and iPhone builds in line for one of GitHub's Macs:
 #
 #   GH_TOKEN=… .github/scripts/wait-for-mac.sh owner/repository RUN_ID
 #
@@ -28,14 +28,19 @@ while true; do
     sleep "$pause"
     continue
   fi
-  mac="$(ask "$run/jobs" --jq '.jobs[] | select(.name == "mac" and .conclusion != "success") | .id')"
-  if [ -z "$mac" ]; then
-    echo "The Mac build is done."
+  # The Mac and iPhone builds, which both need one of GitHub's Macs.
+  failed="$(ask "$run/jobs" --jq '.jobs[] | select((.name == "mac" or .name == "ios") and .conclusion != "success") | .id')"
+  if [ -z "$failed" ]; then
+    echo "The Mac and iPhone builds are done."
     exit 0
   fi
-  why="$(ask "$checks/$mac/annotations" --jq '.[].message')"
-  if ! grep -q "not acquired by Runner" <<< "$why"; then
-    echo "The Mac build didn't fail for want of a Mac, so it isn't tried again."
+  waiting=false
+  for job in $failed; do
+    why="$(ask "$checks/$job/annotations" --jq '.[].message')"
+    if grep -q "not acquired by Runner" <<< "$why"; then waiting=true; fi
+  done
+  if [ "$waiting" = false ]; then
+    echo "The builds didn't fail for want of a Mac, so they aren't tried again."
     exit 0
   fi
   if [ "$attempt" -ge "$most" ]; then

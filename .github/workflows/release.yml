@@ -1,12 +1,10 @@
 # When a GitHub release is published: tests and builds the Mac app, signs it, has Apple check it,
-# and attaches the .dmg to the release. The version comes from the release's tag (v0.1.0 gives
-# 0.1.0) and is built into the app.
+# and attaches the .dmg to the release. At the same time it builds the iPhone and iPad app and
+# uploads it to App Store Connect, where it appears in TestFlight. The version comes from the
+# release's tag (v0.1.0 gives 0.1.0) and is built into both.
 #
 # Run by hand from the Actions tab, it does the same but attaches the .dmg to nothing: it's kept
-# with the run, for trying the signing before a release.
-#
-# iPhone and iPad aren't here, as Apple lets the public install those only from the App Store or
-# TestFlight.
+# with the run, for trying the signing before a release. The iPhone app is still uploaded.
 #
 # Needs, in the repository's Settings → Secrets and variables → Actions:
 #   MAC_CERT_P12        the "Developer ID Application" certificate and its key, exported as a
@@ -18,6 +16,16 @@
 #   MAC_APP_PROFILE     the Developer ID provisioning profile for app.clutchlabs.nogkeep, from:
 #                       base64 -i file.provisionprofile
 #   MAC_SHARE_PROFILE   the same for app.clutchlabs.nogkeep.share
+#   IOS_CERT_P12        the "Apple Distribution" certificate and its key, as a .p12, from:
+#                       base64 -i cert.p12
+#   IOS_CERT_PASSWORD   the password that .p12 was exported with
+#   IOS_APP_PROFILE     the App Store provisioning profile for app.clutchlabs.nogkeep, from:
+#                       base64 -i file.mobileprovision
+#   IOS_SHARE_PROFILE   the same for app.clutchlabs.nogkeep.share
+#   IOS_SPOTLIGHT_PROFILE  the same for app.clutchlabs.nogkeep.spotlight
+#   ASC_KEY_ID          an App Store Connect API key's ID, with the App Manager role
+#   ASC_ISSUER_ID       the issuer ID shown above the list of keys
+#   ASC_KEY_P8          the text of that key's .p8 file
 name: Release
 
 on:
@@ -38,7 +46,7 @@ concurrency:
 
 jobs:
   # GitHub gives up after about 15 minutes if no Mac is free. release-mac-retry.yml then asks
-  # again, for up to about 6 hours.
+  # again, for up to about 6 hours. The same goes for the ios job.
   mac:
     runs-on: macos-26
     timeout-minutes: 120
@@ -95,6 +103,43 @@ jobs:
           name: mac
           path: dist/
           if-no-files-found: error
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          if ! [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version like v0.1.0"
+            exit 1
+          fi
+          full="${TAG#v}"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          # The app's own version has to be plain numbers: 0.2.0-beta1 is 0.2.0 there.
+          echo "number=${full%%-*}" >> "$GITHUB_OUTPUT"
+
+      - name: Test NogonKit
+        run: swift test --package-path NogonKit
+
+      - name: Build, sign and upload to App Store Connect
+        env:
+          NUMBER: ${{ steps.version.outputs.number }}
+          IOS_CERT_P12: ${{ secrets.IOS_CERT_P12 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_APP_PROFILE: ${{ secrets.IOS_APP_PROFILE }}
+          IOS_SHARE_PROFILE: ${{ secrets.IOS_SHARE_PROFILE }}
+          IOS_SPOTLIGHT_PROFILE: ${{ secrets.IOS_SPOTLIGHT_PROFILE }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: .github/scripts/ios-release.sh "$NUMBER" "$GITHUB_RUN_NUMBER"
 
   # Apart from the build, so only this job can change the release.
   attach:

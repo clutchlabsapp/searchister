@@ -1,4 +1,4 @@
-# When a release's Mac build found no free Mac, asks for one again until it
+# When a release's Mac or iPhone build found no free Mac, asks for one again until it
 # gets one, for up to about 6 hours. See .github/scripts/wait-for-mac.sh.
 name: Retry the Mac build
 
